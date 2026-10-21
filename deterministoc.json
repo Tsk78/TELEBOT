@@ -1,0 +1,76 @@
+[
+  {
+    "event": "3DC's SUTD React Workshop",
+    "date_and_time": "Thu, 8 Oct 2026, 7:30 PM - 10:00 PM",
+    "location": "Think Tank 7 (1.409 - 1.410)",
+    "description": "Beginner-friendly React workshop to build a term survival tracker app.",
+    "steps_needed": [
+      {
+        "step": "Sign up via the form",
+        "link": "https://forms.cloud.microsoft/r/DU8Krg98iN",
+        "deadline": "2026/10/08/19/30/00/000000"
+      },
+      {
+        "step": "Download Node.js (LTS version)",
+        "link": "https://nodejs.org",
+        "deadline": "2026/10/08/19/00/00/000000"
+      },
+      {
+        "step": "Download and install VS Code",
+        "link": "https://code.visualstudio.com",
+        "deadline": "2026/10/08/19/00/00/000000"
+      },
+      {
+        "step": "Install Git",
+        "link": "https://git-scm.com/downloads",
+        "deadline": "2026/10/08/19/00/00/000000"
+      },
+      {
+        "step": "Create a free GitHub account",
+        "link": "https://github.com/signup",
+        "deadline": "2026/10/08/19/00/00/000000"
+      },
+      {
+        "step": "Bring laptop, charger, and phone to the venue",
+        "link": null,
+        "deadline": "2026/10/08/19/30/00/000000"
+      }
+    ],
+    "urgent": false,
+    "freebies": [
+      "ChatGPT Plus subscription (1st place in Kahoot)",
+      "3D printed dino pencil holders (Podium 1st - 3rd in Kahoot)"
+    ],
+    "reference_mentions": [
+      "-1004409378569:83",
+      "-1004409378569:84",
+      "-1004409378569:100"
+    ]
+  },
+  {
+    "event": "SUTD Winter Game Jam 2026",
+    "date_and_time": "23 - 25 October 2026 (Briefing: 23 October at 6:00 PM)",
+    "location": "Online and SUTD Campus, 8 Somapah Rd, Singapore 487372, Think Tanks 16, 17, 18",
+    "description": "Create a board game or a videogame within a span of 48 hours.",
+    "steps_needed": [
+      {
+        "step": "Sign up via the registration form",
+        "link": "https://forms.cloud.microsoft/r/3YhsCjhjja",
+        "deadline": "2026/10/23/18/00/00/000000"
+      },
+      {
+        "step": "Join the telegram group chat linked after filling up the form",
+        "link": null,
+        "deadline": "2026/10/23/18/00/00/000000"
+      }
+    ],
+    "urgent": false,
+    "freebies": [
+      "Snacks provided throughout the Game Jam",
+      "Steam Vouchers (Prizes for winning)"
+    ],
+    "reference_mentions": [
+      "-1004409378569:119"
+    ]
+  }
+]

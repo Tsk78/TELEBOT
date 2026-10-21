@@ -1,0 +1,4 @@
+- stop downloading just random generated images
+- form results, etc for better context
+- check current date when scheduling events
+- author null error
