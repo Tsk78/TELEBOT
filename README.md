@@ -24,8 +24,11 @@ The bot then checks your allowlisted group chats every `CHECK_INTERVAL_MINUTES` 
 and only answers you. Commands: `/check` (check now), `/pending`, `/upcoming`.
 It must keep running to send reminders: leave it open, or run it on an always-on machine.
 
-Each check sends new group/channel messages (and poster images) to Claude, which costs a
-little per run. Private chats are never sent to Claude.
+Each check sends new group/channel messages (and poster images) to Claude. It uses
+Claude Haiku 5.5 by default, which costs cents a month at normal group-chat volume; set
+`CLAUDE_MODEL=claude-sonnet-5-5` in `.env` if it misses events. A batch Haiku declines is
+retried once on Sonnet 5.5. Checks with no new messages cost nothing. Private chats are
+never sent to Claude.
 
 ## Setup
 

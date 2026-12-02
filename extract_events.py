@@ -15,13 +15,14 @@ from zoneinfo import ZoneInfo
 import anthropic
 from pydantic import BaseModel
 
-from config import TIMEZONE
+from config import CLAUDE_MODEL, TIMEZONE
 from event_store import add_events, load_store, save_store
 from teleBot import DATE_FORMAT, load_log
 
 log = logging.getLogger("extract")
 
-MODEL = "claude-opus-5-5"
+# Haiku has no server-side fallback, so a batch it declines is retried once on Sonnet.
+HAIKU_FALLBACK_MODEL = "claude-sonnet-5-5"
 INTERESTS_PATH = "interests.txt"
 BATCH_SIZE = 100          # messages per Claude request
 MAX_IMAGES_PER_BATCH = 8  # posters often carry the event details
@@ -126,17 +127,33 @@ def build_content(chat, messages, known_events, tz):
     return content
 
 
-async def extract_batch(client, chat, messages, known_events, interests, tz):
-    response = await client.beta.messages.parse(
-        model=MODEL,
+async def call_claude(client, model, system, content):
+    request = dict(
+        model=model,
         max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",  # if Claude declines, the API retries on a fallback model
         output_config={"effort": "medium"},
-        system=f"{SYSTEM_PROMPT}\n\nThe user's interests:\n{interests}",
-        messages=[{"role": "user", "content": build_content(chat, messages, known_events, tz)}],
+        system=system,
+        messages=[{"role": "user", "content": content}],
         output_format=Extraction,
     )
+    if model.startswith("claude-haiku"):
+        return await client.messages.parse(**request)
+    # Sonnet / Opus: if Claude declines, the API retries on a fallback model by itself.
+    return await client.beta.messages.parse(
+        **request, betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+
+
+async def extract_batch(client, chat, messages, known_events, interests, tz, model=None):
+    model = model or CLAUDE_MODEL
+    system = f"{SYSTEM_PROMPT}\n\nThe user's interests:\n{interests}"
+    content = build_content(chat, messages, known_events, tz)
+
+    response = await call_claude(client, model, system, content)
+    if response.stop_reason == "refusal" and model.startswith("claude-haiku"):
+        log.warning("%s declined a batch from %s; retrying on %s", model, chat["name"],
+                    HAIKU_FALLBACK_MODEL)
+        response = await call_claude(client, HAIKU_FALLBACK_MODEL, system, content)
+
     if response.stop_reason in ("refusal", "max_tokens") or response.parsed_output is None:
         log.warning("Claude stopped with %s on %s; skipping this batch", response.stop_reason, chat["name"])
         return []

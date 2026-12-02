@@ -29,3 +29,6 @@ def optional(name, default=None):
 # Event bot settings (only needed by bot.py)
 TIMEZONE = optional("TIMEZONE", "Asia/Singapore")
 CHECK_INTERVAL_MINUTES = int(optional("CHECK_INTERVAL_MINUTES", "30"))
+# Claude model that finds events. Haiku 5.5 is cheapest; claude-sonnet-5-5 or
+# claude-opus-5-5 are stronger at vague dates and posters.
+CLAUDE_MODEL = optional("CLAUDE_MODEL", "claude-haiku-5-5")
