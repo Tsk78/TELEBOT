@@ -111,6 +111,25 @@ When an event comes in, tap a button:
 | `/status` | See how everything is set up |
 | `/logout` | Disconnect your Telegram account |
 
+## How often it checks
+
+- **Chats:** every **30 minutes**, plus right away when the bot starts, when you finish
+  setup, when you send `/check`, and when you send `/resume`. Nothing is checked while paused.
+- **Reminders and snoozed events:** every minute, so they arrive within about a minute of
+  their time.
+
+**To change it:** in Render, open your service → **Environment**, set
+`CHECK_INTERVAL_MINUTES` to the number of minutes you want, and save (the bot restarts by
+itself).
+
+- **30 minutes** suits most people: events are usually announced days ahead.
+- **10–15 minutes** if your groups post same-day sign-ups that fill up fast.
+- **Not below 5 minutes.** Each check reads every chat you picked, and checking very often
+  can make Telegram temporarily slow your account down.
+
+Checking more often barely changes the AI cost: a check with no new messages doesn't use
+Claude at all.
+
 ## Something wrong?
 
 - **The bot doesn't reply:** in Render, open your service and check it says **Live**. Open

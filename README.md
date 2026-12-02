@@ -24,6 +24,12 @@ The bot only answers its owner. Commands: `/check`, `/pending`, `/upcoming`, `/c
 `/interests`, `/pause`, `/resume`, `/status`, `/logout`.
 It must keep running to send reminders.
 
+**How often it checks:** chats every `CHECK_INTERVAL_MINUTES` (default 30), plus
+immediately on startup, after setup, on `/check` and on `/resume`; nothing while paused.
+Reminders and snoozed events are checked every minute. 10–60 minutes is a sensible range:
+going below about 5 minutes across many chats risks Telegram rate limits, and the Claude
+cost barely changes because checks with no new messages don't call Claude.
+
 Each check sends new group/channel messages (and poster images) to Claude. It uses
 Claude Haiku 5.5 by default, which costs cents a month at normal group-chat volume; set
 `CLAUDE_MODEL=claude-sonnet-5-5` in `.env` if it misses events. A batch Haiku declines is
