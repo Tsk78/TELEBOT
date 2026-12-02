@@ -1,0 +1,18 @@
+# Telegram login sessions — anyone with these can use the account
+*.session
+*.session-journal
+
+# Secrets
+.env
+cookies.pkl
+
+# Scraped data (contains other people's messages)
+messages.json
+telegram_history_filtered.json
+downloads/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

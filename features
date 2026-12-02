@@ -1,4 +1,4 @@
-- stop downloading just random generated images
+- [done] skip stickers/GIFs/voice when downloading media
 - form results, etc for better context
 - check current date when scheduling events
-- author null error
+- [done] author null error (now uses sender name + authorID)

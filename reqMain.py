@@ -14,8 +14,6 @@ timer = time.time()
 def rateLimit():
     global timeDelay
     global timer
-    global count
-    global countLimit 
 
     if time.time() - timer < timeDelay:
         time.sleep(timeDelay - (time.time() - timer))
@@ -62,4 +60,4 @@ def startSession(loginURL):
     # Assign the loaded cookies to the session
     driver.cookies.update(loaded_cookies)
 
-# Now you can make requests using the restored session and its cookies via requew5
+# Now you can make requests using the restored session and its cookies via request(url)

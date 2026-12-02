@@ -2,9 +2,7 @@ import json
 from datetime import datetime, timezone
 from telethon import TelegramClient
 
-API_ID = 0
-          
-API_HASH = 'REDACTED' 
+from config import API_ID, API_HASH
 
 client = TelegramClient('user_session', API_ID, API_HASH)
 

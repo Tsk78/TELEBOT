@@ -1,72 +1,106 @@
-from telethon import TelegramClient
-from datetime import datetime
+"""Incrementally scrape Telegram chats into messages.json.
+
+Each run fetches only messages newer than the last one saved for each chat.
+Set "ignore": true on a chat in messages.json to skip it.
+"""
 import json
+import os
+from datetime import datetime, timezone
 
-#api details
-api = {"id":0, "hash":'REDACTED', "default_lastDate":datetime(2026,9,1,0,0,0,0)}
+from telethon import TelegramClient
+from telethon.utils import get_display_name
 
-#load in messages.json
-messageLog = open("messages.json","r",encoding="utf-8")
-messageLog = json.load(messageLog)
+from config import API_ID, API_HASH
 
-client = TelegramClient('ScrapeTest1', api['id'], api['hash'])
-client.start()
+LOG_PATH = "messages.json"
+DOWNLOAD_DIR = "downloads/"
+DATE_FORMAT = "%Y/%m/%d/%H/%M/%S/%f"
+DEFAULT_START = datetime(2026, 9, 1, tzinfo=timezone.utc)
+
+client = TelegramClient("ScrapeTest1", API_ID, API_HASH)
+
+
+def load_log():
+    if not os.path.exists(LOG_PATH):
+        return []
+    with open(LOG_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_log(message_log):
+    # Write to a temp file first so a crash mid-write can't corrupt the log.
+    tmp_path = LOG_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(message_log, f, ensure_ascii=False, indent=4)
+    os.replace(tmp_path, LOG_PATH)
+
+
+def parse_date(text):
+    return datetime.strptime(text, DATE_FORMAT).replace(tzinfo=timezone.utc)
+
+
+def should_download(message):
+    """Download photos and real documents; skip stickers, GIFs, voice and video notes."""
+    if message.photo:
+        return True
+    if message.document:
+        return not (message.sticker or message.gif or message.voice or message.video_note)
+    return False
+
+
+async def describe_author(message):
+    if message.post_author:  # signed channel post
+        return message.post_author
+    sender = await message.get_sender()
+    return get_display_name(sender) if sender else None
+
+
+async def scrape_chat(dialog, log):
+    seen_ids = {m["id"] for m in log["messages"]}
+    offset_date = parse_date(log["messages"][-1]["dateTime"]) if log["messages"] else DEFAULT_START
+
+    async for message in client.iter_messages(dialog.id, reverse=True, offset_date=offset_date):
+        if message.id in seen_ids:
+            continue
+
+        text = message.raw_text or None
+        media = None
+        if message.media and should_download(message):
+            media = await message.download_media(file=DOWNLOAD_DIR)
+
+        if not text and not media:
+            continue
+
+        log["messages"].append({
+            "id": message.id,
+            "author": await describe_author(message),
+            "authorID": message.sender_id,
+            "dateTime": message.date.strftime(DATE_FORMAT),
+            "text": text,
+            "media": media,
+            "replyID": message.reply_to.reply_to_msg_id if message.reply_to else None,
+        })
+        seen_ids.add(message.id)
+
 
 async def app():
+    message_log = load_log()
+    chats_by_id = {chat["id"]: chat for chat in message_log}
+
     async for dialog in client.iter_dialogs():
-        #checks if check exists
-        idSearch = [x['id'] for x in messageLog]
-        if dialog.id in idSearch:
-            chatID = idSearch.index(dialog.id)
-            log = messageLog[chatID]
+        log = chats_by_id.get(dialog.id)
+        if log is None:
+            log = {"id": dialog.id, "name": dialog.name, "ignore": False, "messages": []}
+            message_log.append(log)
+            chats_by_id[dialog.id] = log
 
-            if log['ignore'] == True:
-                continue
+        if log["ignore"]:
+            continue
 
-            offsetDate = [int(x) for x in log["messages"][-1]["dateTime"].split("/")]
-            offsetDate = datetime(offsetDate[0], offsetDate[1], offsetDate[2], offsetDate[3], offsetDate[4], offsetDate[5],offsetDate[6])
+        await scrape_chat(dialog, log)
+        save_log(message_log)  # save after every chat so progress survives a crash
 
-        else:
-            chatID = len(messageLog)
-            messageLog.append({})
-            log = {}
 
-            log['id'] = dialog.id
-            log['name'] = dialog.name
-            log['ignore'] = False
-            log['messages'] = []
-
-            offsetDate = api['default_lastDate']
-
-        async for message in client.iter_messages(dialog.id,None,reverse=True, offset_date=offsetDate):
-            m = {}
-            m['id'] = message.id
-
-            if m['id'] in [x['id'] for x in log['messages']]:
-                continue
-
-            m['author'] = message.post_author
-            m['dateTime'] = message.date.strftime("%Y/%m/%d/%H/%M/%S/%f")
-            m['text'] = message.raw_text
-            m['media'] = None
-            m['replyID'] = message.reply_to
-            
-            if m['replyID'] != None:
-                m['replyID'] = m['replyID'].reply_to_msg_id
-
-            if message.media:
-                m['media'] = await message.download_media(file="downloads/")
-
-            if m['text'] == None and m['media'] == None:
-                continue
-
-            log['messages'].append(m)
-
-        messageLog[chatID] = log
-
-with client:
-    client.loop.run_until_complete(app())
-
-f = open("messages.json","w",encoding="utf-8")
-json.dump(messageLog, f, ensure_ascii=False, indent=4)
-f.close()
+if __name__ == "__main__":
+    with client:
+        client.loop.run_until_complete(app())
