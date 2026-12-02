@@ -9,20 +9,20 @@ through your own Telegram bot with **Accept / Reject / Snooze** buttons.
 - **Reject** → it's dropped.
 - **Snooze** (3 hours / 1 day / 3 days) → the bot asks you again later.
 
-## Event bot setup
+## Set it up
 
-1. Do the setup below (API keys, `allowed_chats.txt`).
-2. In Telegram, message **@BotFather**, send `/newbot`, and put the token in `.env` as
-   `TELEGRAM_BOT_TOKEN`.
-3. Add a Claude API key to `.env` as `ANTHROPIC_API_KEY` (from https://platform.claude.com).
-4. Copy `interests.example.txt` to `interests.txt` and describe what you care about.
-5. Run `python bot.py`, open your bot in Telegram and send `/start`. It replies with your
-   user ID: put it in `.env` as `TELEGRAM_OWNER_ID` and run `python bot.py` again.
-   (The first run also asks for your phone number and login code to read your chats.)
+**No coding experience? Follow [SETUP.md](SETUP.md)**: about 20 minutes, all in a browser
+and Telegram. You get your own private copy on a small server (about US$7/month).
 
-The bot then checks your allowlisted group chats every `CHECK_INTERVAL_MINUTES` (default 30)
-and only answers you. Commands: `/check` (check now), `/pending`, `/upcoming`.
-It must keep running to send reminders: leave it open, or run it on an always-on machine.
+**Running it on your own computer instead:**
+1. `pip install -r requirements.txt`
+2. Copy `.env.example` to `.env` and fill in the values (SETUP.md explains where to get each).
+3. `python bot.py`, then open your bot in Telegram and send `/start`. Everything else
+   (logging in, picking chats, interests) happens in the chat.
+
+The bot only answers its owner. Commands: `/check`, `/pending`, `/upcoming`, `/chats`,
+`/interests`, `/pause`, `/resume`, `/status`, `/logout`.
+It must keep running to send reminders.
 
 Each check sends new group/channel messages (and poster images) to Claude. It uses
 Claude Haiku 5.5 by default, which costs cents a month at normal group-chat volume; set
@@ -30,7 +30,7 @@ Claude Haiku 5.5 by default, which costs cents a month at normal group-chat volu
 retried once on Sonnet 5.5. Checks with no new messages cost nothing. Private chats are
 never sent to Claude.
 
-## Setup
+## Using the scraper on its own (advanced)
 
 ```bash
 pip install -r requirements.txt
@@ -42,13 +42,16 @@ python teleBot.py
 
 ## Which chats are read
 
-Only chats listed in `allowed_chats.txt` (by ID, or by exact name). With no allowlist the
+Only chats picked in the bot with `/chats`, plus any listed in `allowed_chats.txt` (by ID or
+exact name). With no allowlist the
 scripts refuse to run, so your DMs and other chats are never read by accident.
 `--list` shows chat names and IDs only; it reads no messages.
 
 ## Files
 
-- `bot.py` — the event bot: scrapes, finds events, notifies you, sends reminders.
+- `bot.py` — the event bot: setup chat, scraping, event alerts, reminders.
+- `settings.py` — `settings.json`: owner, chats and interests chosen in the setup chat.
+- `Dockerfile`, `render.yaml` — one-click server deploy (see SETUP.md).
 - `extract_events.py` — asks Claude to find events in new messages (also runs on its own).
 - `event_store.py` — `events.json`: found events, your decisions and reminders.
 - `calendar_file.py` — builds the `.ics` file sent when you accept.

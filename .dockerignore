@@ -1,0 +1,12 @@
+.git
+.env
+*.session
+*.session-journal
+messages.json
+events.json
+settings.json
+interests.txt
+allowed_chats.txt
+downloads/
+calendar/
+__pycache__/

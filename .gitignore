@@ -26,3 +26,7 @@ events.json.tmp
 messages.json.tmp
 calendar/
 interests.txt
+
+# Bot settings chosen in the setup chat
+settings.json
+settings.json.tmp

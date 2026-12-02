@@ -1,0 +1,27 @@
+# Render Blueprint: lets the "Deploy to Render" button in SETUP.md create the bot.
+services:
+  - type: worker
+    name: telebot
+    runtime: docker
+    plan: starter            # always-on; the free plan sleeps and can't keep a disk
+    disk:
+      name: telebot-data     # keeps your login, chats and events across restarts
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false          # Render asks you for these when you deploy
+      - key: TELEGRAM_API_ID
+        sync: false
+      - key: TELEGRAM_API_HASH
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SETUP_CODE
+        sync: false
+      - key: TIMEZONE
+        value: Asia/Singapore
+      - key: CLAUDE_MODEL
+        value: claude-haiku-5-5
+      - key: DATA_DIR
+        value: /data

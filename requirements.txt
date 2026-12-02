@@ -1,8 +1,5 @@
-telethon
-python-dotenv
-anthropic
-pydantic
-tzdata
+-r requirements-bot.txt
+# Extra tools: the web portal helper in reqMain.py
 selenium
 requests
 colorama

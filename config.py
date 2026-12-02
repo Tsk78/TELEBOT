@@ -18,6 +18,16 @@ def _require(name):
     return value
 
 
+# Folder for everything the bot saves: logins, messages, events, settings.
+# Local default is this folder; the Docker/Render setup uses a persistent disk at /data.
+DATA_DIR = os.environ.get("DATA_DIR") or "."
+os.makedirs(DATA_DIR, exist_ok=True)
+
+
+def data_path(*parts):
+    return os.path.join(DATA_DIR, *parts)
+
+
 API_ID = int(_require("TELEGRAM_API_ID"))
 API_HASH = _require("TELEGRAM_API_HASH")
 

@@ -14,10 +14,10 @@ from telethon import TelegramClient
 from telethon.utils import get_display_name
 
 from allowlist import ALLOWLIST_PATH, is_allowed, load_allowlist
-from config import API_ID, API_HASH
+from config import API_HASH, API_ID, data_path
 
-LOG_PATH = "messages.json"
-DOWNLOAD_DIR = "downloads/"
+LOG_PATH = data_path("messages.json")
+DOWNLOAD_DIR = data_path("downloads") + "/"
 DATE_FORMAT = "%Y/%m/%d/%H/%M/%S/%f"
 DEFAULT_START = datetime(2026, 9, 1, tzinfo=timezone.utc)
 
@@ -25,7 +25,7 @@ SESSION_NAME = "ScrapeTest1"
 
 
 def make_client():
-    return TelegramClient(SESSION_NAME, API_ID, API_HASH)
+    return TelegramClient(data_path(SESSION_NAME), API_ID, API_HASH)
 
 
 def load_log():

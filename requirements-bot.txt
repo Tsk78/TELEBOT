@@ -1,0 +1,7 @@
+# Just what the event bot needs (used by the Dockerfile)
+telethon
+python-dotenv
+anthropic
+pydantic
+tzdata
+qrcode[pil]

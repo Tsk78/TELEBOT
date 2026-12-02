@@ -15,7 +15,8 @@ from zoneinfo import ZoneInfo
 import anthropic
 from pydantic import BaseModel
 
-from config import CLAUDE_MODEL, TIMEZONE
+from config import CLAUDE_MODEL, TIMEZONE, data_path
+from settings import load_settings
 from event_store import add_events, load_store, save_store
 from teleBot import DATE_FORMAT, load_log
 
@@ -23,7 +24,7 @@ log = logging.getLogger("extract")
 
 # Haiku has no server-side fallback, so a batch it declines is retried once on Sonnet.
 HAIKU_FALLBACK_MODEL = "claude-sonnet-5-5"
-INTERESTS_PATH = "interests.txt"
+INTERESTS_PATH = data_path("interests.txt")
 BATCH_SIZE = 100          # messages per Claude request
 MAX_IMAGES_PER_BATCH = 8  # posters often carry the event details
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -76,6 +77,9 @@ Skip chit-chat, announcements with nothing to act on, and events that already en
 
 
 def load_interests():
+    interests = load_settings()["interests"].strip()
+    if interests:
+        return interests  # set in the bot with /interests
     if os.path.exists(INTERESTS_PATH):
         with open(INTERESTS_PATH, "r", encoding="utf-8") as f:
             text = f.read().strip()

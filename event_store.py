@@ -12,7 +12,9 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 
-STORE_PATH = "events.json"
+from config import data_path
+
+STORE_PATH = data_path("events.json")
 REMINDER_OFFSETS = [timedelta(days=1), timedelta(hours=1)]
 
 
