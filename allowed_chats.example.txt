@@ -1,0 +1,6 @@
+# Chats teleBot.py and test.py are allowed to read. Everything else is skipped.
+# Copy this file to allowed_chats.txt (which git ignores) and add one chat per line.
+# Run `python teleBot.py --list` to see your chats and their IDs.
+# Prefer IDs: names can change and two chats can share a name.
+
+-1001234567890   # example: a club announcements channel

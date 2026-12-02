@@ -16,3 +16,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Your chat allowlist (chat names are personal)
+allowed_chats.txt

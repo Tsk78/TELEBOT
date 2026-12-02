@@ -2,15 +2,19 @@ import json
 from datetime import datetime, timezone
 from telethon import TelegramClient
 
+from allowlist import ALLOWLIST_PATH, is_allowed, load_allowlist
 from config import API_ID, API_HASH
 
 client = TelegramClient('user_session', API_ID, API_HASH)
 
 async def export_chats_from_date(start_date: datetime, limit_per_chat=100):
     data = {"chats": []}
+    allowlist = load_allowlist()
+    if not allowlist:
+        raise SystemExit(f"No chats allowed yet. Add chat IDs to {ALLOWLIST_PATH} (run `python teleBot.py --list` to find them).")
 
     async for dialog in client.iter_dialogs():
-        if dialog.is_user or dialog.is_group:
+        if (dialog.is_user or dialog.is_group) and is_allowed(dialog, allowlist):
             chat_info = {
                 "chat_id": dialog.id,
                 "name": dialog.name,

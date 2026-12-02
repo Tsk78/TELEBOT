@@ -1,8 +1,11 @@
-"""Incrementally scrape Telegram chats into messages.json.
+"""Incrementally scrape allowlisted Telegram chats into messages.json.
 
+Only chats listed in allowed_chats.txt are read; everything else is skipped.
+Run `python teleBot.py --list` to see your chats and their IDs.
 Each run fetches only messages newer than the last one saved for each chat.
-Set "ignore": true on a chat in messages.json to skip it.
+Set "ignore": true on a chat in messages.json to pause it without removing it.
 """
+import argparse
 import json
 import os
 from datetime import datetime, timezone
@@ -10,6 +13,7 @@ from datetime import datetime, timezone
 from telethon import TelegramClient
 from telethon.utils import get_display_name
 
+from allowlist import ALLOWLIST_PATH, is_allowed, load_allowlist
 from config import API_ID, API_HASH
 
 LOG_PATH = "messages.json"
@@ -33,6 +37,16 @@ def save_log(message_log):
     with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(message_log, f, ensure_ascii=False, indent=4)
     os.replace(tmp_path, LOG_PATH)
+
+
+def chat_type(dialog):
+    if dialog.is_user:
+        return "private"
+    if dialog.is_group:
+        return "group"
+    if dialog.is_channel:
+        return "channel"
+    return "other"
 
 
 def parse_date(text):
@@ -83,11 +97,31 @@ async def scrape_chat(dialog, log):
         seen_ids.add(message.id)
 
 
+async def list_chats():
+    """Print every chat's ID, type and name. Reads no messages."""
+    allowlist = load_allowlist()
+    print(f"{'allowed':<8} {'id':<16} {'type':<8} name")
+    async for dialog in client.iter_dialogs():
+        mark = "yes" if is_allowed(dialog, allowlist) else ""
+        print(f"{mark:<8} {dialog.id:<16} {chat_type(dialog):<8} {dialog.name}")
+    print(f"\nAdd the IDs you want scraped to {ALLOWLIST_PATH}, one per line.")
+
+
 async def app():
+    allowlist = load_allowlist()
+    if not allowlist:
+        raise SystemExit(
+            f"No chats allowed yet. Run `python teleBot.py --list`, then put the IDs "
+            f"of the chats to scrape in {ALLOWLIST_PATH} (see allowed_chats.example.txt)."
+        )
+
     message_log = load_log()
     chats_by_id = {chat["id"]: chat for chat in message_log}
 
     async for dialog in client.iter_dialogs():
+        if not is_allowed(dialog, allowlist):
+            continue
+
         log = chats_by_id.get(dialog.id)
         if log is None:
             log = {"id": dialog.id, "name": dialog.name, "ignore": False, "messages": []}
@@ -102,5 +136,10 @@ async def app():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--list", action="store_true",
+                        help="list your chats and their IDs without reading any messages")
+    args = parser.parse_args()
+
     with client:
-        client.loop.run_until_complete(app())
+        client.loop.run_until_complete(list_chats() if args.list else app())
