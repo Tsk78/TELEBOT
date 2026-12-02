@@ -1,4 +1,6 @@
 - [done] skip stickers/GIFs/voice when downloading media
 - form results, etc for better context
-- check current date when scheduling events
+- [done] check current date when scheduling events (extract_events.py)
 - [done] author null error (now uses sender name + authorID)
+- [done] find events in group chats with Claude; Accept / Reject / Snooze in a Telegram bot
+- [done] calendar file + reminders for accepted events

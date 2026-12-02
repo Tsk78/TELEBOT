@@ -19,3 +19,10 @@ venv/
 
 # Your chat allowlist (chat names are personal)
 allowed_chats.txt
+
+# Event bot data
+events.json
+events.json.tmp
+messages.json.tmp
+calendar/
+interests.txt

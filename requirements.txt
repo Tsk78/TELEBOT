@@ -1,5 +1,8 @@
 telethon
 python-dotenv
+anthropic
+pydantic
+tzdata
 selenium
 requests
 colorama

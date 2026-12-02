@@ -1,0 +1,7 @@
+# Copy to interests.txt and describe what you care about. Claude uses this to decide
+# which events to send you (it leans towards including things; you can always reject).
+I'm a university student interested in:
+- software, web development, AI and hackathons
+- career fairs, internships and company talks
+- free workshops and anything with free food
+Not interested in: sports tryouts, religious events.

@@ -20,3 +20,12 @@ def _require(name):
 
 API_ID = int(_require("TELEGRAM_API_ID"))
 API_HASH = _require("TELEGRAM_API_HASH")
+
+
+def optional(name, default=None):
+    return os.environ.get(name) or default
+
+
+# Event bot settings (only needed by bot.py)
+TIMEZONE = optional("TIMEZONE", "Asia/Singapore")
+CHECK_INTERVAL_MINUTES = int(optional("CHECK_INTERVAL_MINUTES", "30"))

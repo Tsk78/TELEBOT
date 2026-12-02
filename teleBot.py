@@ -21,7 +21,11 @@ DOWNLOAD_DIR = "downloads/"
 DATE_FORMAT = "%Y/%m/%d/%H/%M/%S/%f"
 DEFAULT_START = datetime(2026, 9, 1, tzinfo=timezone.utc)
 
-client = TelegramClient("ScrapeTest1", API_ID, API_HASH)
+SESSION_NAME = "ScrapeTest1"
+
+
+def make_client():
+    return TelegramClient(SESSION_NAME, API_ID, API_HASH)
 
 
 def load_log():
@@ -69,7 +73,7 @@ async def describe_author(message):
     return get_display_name(sender) if sender else None
 
 
-async def scrape_chat(dialog, log):
+async def scrape_chat(client, dialog, log):
     seen_ids = {m["id"] for m in log["messages"]}
     offset_date = parse_date(log["messages"][-1]["dateTime"]) if log["messages"] else DEFAULT_START
 
@@ -97,7 +101,7 @@ async def scrape_chat(dialog, log):
         seen_ids.add(message.id)
 
 
-async def list_chats():
+async def list_chats(client):
     """Print every chat's ID, type and name. Reads no messages."""
     allowlist = load_allowlist()
     print(f"{'allowed':<8} {'id':<16} {'type':<8} name")
@@ -107,7 +111,8 @@ async def list_chats():
     print(f"\nAdd the IDs you want scraped to {ALLOWLIST_PATH}, one per line.")
 
 
-async def app():
+async def app(client):
+    """Scrape all allowlisted chats. Returns the number of new messages saved."""
     allowlist = load_allowlist()
     if not allowlist:
         raise SystemExit(
@@ -117,6 +122,7 @@ async def app():
 
     message_log = load_log()
     chats_by_id = {chat["id"]: chat for chat in message_log}
+    new_messages = 0
 
     async for dialog in client.iter_dialogs():
         if not is_allowed(dialog, allowlist):
@@ -124,15 +130,21 @@ async def app():
 
         log = chats_by_id.get(dialog.id)
         if log is None:
-            log = {"id": dialog.id, "name": dialog.name, "ignore": False, "messages": []}
+            log = {"id": dialog.id, "name": dialog.name, "type": chat_type(dialog),
+                   "ignore": False, "messages": []}
             message_log.append(log)
             chats_by_id[dialog.id] = log
 
+        log.setdefault("type", chat_type(dialog))  # older logs predate this field
         if log["ignore"]:
             continue
 
-        await scrape_chat(dialog, log)
+        before = len(log["messages"])
+        await scrape_chat(client, dialog, log)
+        new_messages += len(log["messages"]) - before
         save_log(message_log)  # save after every chat so progress survives a crash
+
+    return new_messages
 
 
 if __name__ == "__main__":
@@ -141,5 +153,8 @@ if __name__ == "__main__":
                         help="list your chats and their IDs without reading any messages")
     args = parser.parse_args()
 
+    client = make_client()
     with client:
-        client.loop.run_until_complete(list_chats() if args.list else app())
+        result = client.loop.run_until_complete(list_chats(client) if args.list else app(client))
+    if not args.list:
+        print(f"Saved {result} new messages.")
